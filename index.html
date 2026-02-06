@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git Gud Guru</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@400;500&display=swap');
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #111827;
+        }
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        .glass-card {
+            background: rgba(31, 41, 55, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-left-color: #4ade80;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+        <header class="text-center mb-8">
+            <h1 class="font-orbitron text-4xl md:text-6xl font-black text-green-400 tracking-wider">Git Gud Guru</h1>
+            <p class="mt-2 text-lg text-gray-400">AI-Powered Gameplay Coaching</p>
+        </header>
+
+        <main id="main-content">
+            <div id="upload-section" class="glass-card p-8 rounded-2xl shadow-2xl text-center">
+                <h2 class="text-2xl font-bold mb-4">Upload Your Gameplay Clip</h2>
+                <div id="drop-zone" class="border-4 border-dashed border-gray-600 hover:border-green-400 transition-colors duration-300 rounded-lg p-10 cursor-pointer">
+                    <input type="file" id="file-input" class="hidden" accept="video/*">
+                    <p class="text-gray-400">Drag & drop a video file or <span class="text-green-400 font-semibold">click to select</span></p>
+                    <p class="text-sm text-gray-500 mt-2">(Recommended: 10-30s clips)</p>
+                </div>
+                <div id="file-name" class="mt-4 text-gray-300"></div>
+            </div>
+
+            <div id="analysis-section" class="hidden text-center mt-8">
+                <div class="flex justify-center items-center flex-col">
+                    <div class="loader"></div>
+                    <p class="mt-4 text-xl font-semibold text-green-400 animate-pulse">CoachNet-1 is analyzing your gameplay...</p>
+                </div>
+            </div>
+
+            <div id="results-section" class="hidden mt-8">
+                <h2 class="font-orbitron text-3xl font-bold text-center mb-6">Coaching Card</h2>
+                <div class="glass-card p-6 rounded-2xl shadow-2xl">
+                    <div class="mb-4">
+                        <h3 class="font-bold text-xl text-green-400 mb-2">Key Takeaway:</h3>
+                        <p id="key-takeaway" class="text-gray-300"></p>
+                    </div>
+                    <div class="border-t border-gray-700 my-4"></div>
+                    <div>
+                        <h3 class="font-bold text-xl text-green-400 mb-3">Actionable Feedback:</h3>
+                        <ul id="feedback-list" class="space-y-3 list-disc list-inside">
+                            <!-- Feedback items will be injected here -->
+                        </ul>
+                    </div>
+                </div>
+                 <div class="text-center mt-6">
+                    <button id="reset-button" class="bg-green-500 hover:bg-green-600 text-gray-900 font-bold py-2 px-6 rounded-lg transition-transform duration-200 transform hover:scale-105">Analyze Another Clip</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileNameDisplay = document.getElementById('file-name');
+        
+        const uploadSection = document.getElementById('upload-section');
+        const analysisSection = document.getElementById('analysis-section');
+        const resultsSection = document.getElementById('results-section');
+        const resetButton = document.getElementById('reset-button');
+
+        const keyTakeawayEl = document.getElementById('key-takeaway');
+        const feedbackListEl = document.getElementById('feedback-list');
+
+        const fakeFeedback = [
+            {
+                takeaway: "Focus on 'slicing the pie' when entering contested areas to avoid exposure to multiple angles simultaneously.",
+                points: [
+                    "**0:07 - Risky Peek:** You exposed yourself to two common enemy positions at once. Clear the close-left angle before challenging the back-right.",
+                    "**0:11 - Crosshair Placement:** Your aim was centered on the opponent's body. At this range, aiming for the head would have ended the fight much faster.",
+                    "**0:15 - Post-Plant Positioning:** After planting, you remained in a predictable spot. Relocate to an unexpected angle to catch the retaking enemy off-guard."
+                ]
+            },
+            {
+                takeaway: "Your utility usage could be more proactive. Use smokes and flashes to create advantages before engaging.",
+                points: [
+                    "**0:04 - Reactive Smoke:** The smoke was used after you were already spotted. Use it to block sightlines *before* you cross a dangerous open area.",
+                    "**0:09 - Aim Duel Choice:** You chose to take a 50/50 aim duel with no advantage. A quick flash around the corner would have blinded the opponent, giving you an easy kill.",
+                    "**0:18 - Reload Timing:** Reloading in the open is a common mistake. Find cover first, or ensure you're safe before committing to the reload animation."
+                ]
+            }
+        ];
+
+        function handleFile(file) {
+            if (file && file.type.startsWith('video/')) {
+                fileNameDisplay.textContent = `File: ${file.name}`;
+                
+                // Start analysis
+                uploadSection.classList.add('hidden');
+                analysisSection.classList.remove('hidden');
+
+                // Simulate AI analysis delay
+                setTimeout(() => {
+                    displayResults();
+                }, 3500);
+            } else {
+                fileNameDisplay.textContent = 'Please select a valid video file.';
+            }
+        }
+
+        function displayResults() {
+            analysisSection.classList.add('hidden');
+            
+            // Pick random feedback for variety
+            const feedback = fakeFeedback[Math.floor(Math.random() * fakeFeedback.length)];
+            
+            keyTakeawayEl.textContent = feedback.takeaway;
+            
+            feedbackListEl.innerHTML = ''; // Clear previous results
+            feedback.points.forEach(point => {
+                const li = document.createElement('li');
+                // Simple markdown-to-html for bolding
+                li.innerHTML = point.replace(/\*\*(.*?)\*\*/g, '<strong class="text-green-400">$1</strong>');
+                feedbackListEl.appendChild(li);
+            });
+
+            resultsSection.classList.remove('hidden');
+        }
+
+        function reset() {
+            resultsSection.classList.add('hidden');
+            uploadSection.classList.remove('hidden');
+            fileNameDisplay.textContent = '';
+            fileInput.value = ''; // Clear the file input
+        }
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-green-400');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-green-400');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-green-400');
+
+            if (e.dataTransfer.files.length) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        resetButton.addEventListener('click', reset);
+
+    </script>
+</body>
+</html>
